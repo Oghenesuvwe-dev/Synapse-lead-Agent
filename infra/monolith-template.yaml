@@ -12,7 +12,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Handler: monolith.handler
-      Runtime: python3.9
+      Runtime: python3.12
       CodeUri: ../lambda/
       MemorySize: 1024
       Timeout: 300
@@ -50,11 +50,21 @@ Resources:
           Properties:
             Path: /webhook
             Method: post
+            RestApiId: !Ref ServerlessRestApi
+
+  ServerlessRestApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: Prod
+      Cors:
+        AllowMethods: "'POST,OPTIONS'"
+        AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+        AllowOrigin: "'*'"
 
   ScraperBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub "synapse-scraper-monolith-${AWS::AccountId}"
+      BucketName: !Sub "synapse-scraper-v3-${AWS::AccountId}"
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
